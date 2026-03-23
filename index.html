@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>ZEUS - Galanes de la Cumbia Edition (PRO AUDIO)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #ff3b3b; --green: #00ff66; --border: #2a2a2a; --spd-blue: #00d4ff; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body.theme-dark {
+      background: #000 url('https://images.unsplash.com/photo-1514525253361-bee8718a300a?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      background-blend-mode: multiply; background-color: rgba(0,0,0,0.8); color: #eee;
+    }
+    body { font-family: 'Inter', sans-serif; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; margin:0; transition:0.5s; overflow:hidden; touch-action:none; }
+    .top-bar-menu { width:1050px; background:rgba(21,21,21,0.9); border:1px solid var(--border); margin-bottom:10px; padding:5px 15px; border-radius:4px; display:flex; backdrop-filter:blur(5px); box-sizing:border-box; }
+    .menu-group { display:flex; gap:15px; }
+    .menu-group button { background:transparent; border:none; color:#888; font-family:'Orbitron'; font-size:10px; cursor:pointer; transition:0.2s; }
+    .menu-group button:hover { color:var(--red); }
+    .mpc-chassis { background:rgba(21,21,21,0.95); width:1050px; height:620px; padding:20px; border-radius:8px; display:flex; gap:20px; border:1px solid var(--border); box-shadow:0 50px 100px rgba(0,0,0,0.9); backdrop-filter:blur(10px); box-sizing:border-box; }
+    .hw-sidebar { width:160px; border-right:1px solid var(--border); display:flex; flex-direction:column; gap:25px; padding-right:15px; }
+    .brand-zone { font-family:'Orbitron'; font-size:11px; color:#666; font-weight:bold; }
+    .brand-zone span { color:var(--red); }
+    .knob-mini { width:50px; height:50px; background:radial-gradient(#333, #000); border-radius:50%; border:2px solid #000; margin:0 auto; position:relative; transition:transform 0.1s ease-out; transform:rotate(-135deg); }
+    .knob-mini::after { content:''; position:absolute; width:2px; height:15px; background:var(--red); top:5px; left:23px; border-radius:1px; }
+    #master-vol-input { position:absolute; width:100%; height:100%; opacity:0; cursor:pointer; z-index:10; top:0; left:0; }
+    .tiny-label { font-size:9px; color:#555; text-transform:uppercase; letter-spacing:1px; text-align:center; display:block; margin-top:5px; }
+    .bpm-lcd { background:#000; border:1px solid var(--border); color:var(--red); font-family:'Orbitron'; font-size:18px; width:100%; text-align:center; border-radius:4px; padding:8px 0; margin:10px 0; }
+    .btn-tool { background:#222; border:1px solid var(--border); color:#888; width:100%; padding:8px; font-size:10px; cursor:pointer; border-radius:3px; font-weight:bold; margin-bottom:5px; }
+    .metro-flash { background:var(--green) !important; color:#000 !important; }
+    .transport-mid { display:flex; flex-direction:column; gap:8px; }
+    .t-btn { height:45px; background:#222; border:1px solid var(--border); border-radius:4px; color:#444; font-size:16px; cursor:pointer; transition:0.2s; display:flex; align-items:center; justify-content:center; }
+    .t-btn.play.active { color:var(--green) !important; border-color:var(--green); animation:playBlink 0.6s step-end infinite; }
+    @keyframes playBlink { 50% { color:#111 !important; border-color:#004411; } }
+    .t-btn.stop.active { color:#fff !important; border-color:#777; background:#333; }
+    .t-btn.rec.active, .t-btn.load.active { color:#fff; background:#401010; border-color:var(--red); animation:blink 0.7s infinite; }
+    @keyframes blink { 50% { opacity:0.4; } }
+    .mpc-engine { flex-grow:1; display:flex; flex-direction:column; overflow:hidden; }
+    .lcd-header { background:#000; border:2px solid #050505; border-radius:4px; padding:12px; font-family:'Orbitron'; }
+    .lcd-top-bar { display:flex; justify-content:space-between; align-items:center; font-size:10px; color:#333; margin-bottom:12px; }
+    .red-t { color:var(--red); }
+    .lcd-system-info { display:flex; align-items:center; gap:10px; }
+    #system-time { font-size:11px; font-weight:bold; letter-spacing:1px; }
+    .bat-container { width:22px; height:10px; border:1px solid #333; padding:1px; border-radius:1px; position:relative; }
+    .bat-container::after { content:''; position:absolute; right:-3px; top:2px; width:2px; height:4px; background:#333; }
+    #bat-level { height:100%; background:var(--green); width:0%; transition:0.3s; }
+    .lcd-tabs { display:flex; gap:4px; }
+    .tab-item { flex:1; background:#0a0a0a; border:none; color:#444; padding:10px; font-size:9px; cursor:pointer; border-radius:2px; }
+    .tab-item.active { background:var(--red); color:#fff; }
+    .main-viewport { flex-grow:1; margin:15px 0; overflow:hidden; }
+    .view { display:none; height:100%; }
+    .view.active { display:block; }
+    .pads-matrix { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; height:100%; }
+    .pad { background:#222; border:none; border-radius:4px; border-bottom:3px solid #000; position:relative; cursor:pointer; touch-action:manipulation; }
+    .pad.has-sample::after { content:''; position:absolute; bottom:5px; left:15%; width:70%; height:3px; background:var(--spd-blue); box-shadow:0 0 8px var(--spd-blue); border-radius:10px; }
+    .pad.active { background:var(--red); border-bottom:0; transform:translateY(3px); box-shadow:0 0 15px var(--red); }
+    .seq-container { background:#0a0a0a; border:1px solid #1a1a1a; height:320px; overflow-y:auto; padding:5px; }
+    .seq-row { display:grid; grid-template-columns:40px repeat(16, 1fr); gap:2px; margin-bottom:2px; }
+    .step { height:24px; background:#151515; border:none; cursor:pointer; position:relative; z-index:1; }
+    .step.active { background:var(--red); opacity:0.8; }
+    .step.playhead { background:#333; box-shadow:inset 0 0 0 2px #fff; z-index:2; }
+    .var-row { display:flex; gap:4px; margin-bottom:8px; }
+    .v-tag { flex:1; background:#1a1a1a; border:1px solid #2a2a2a; color:#555; font-size:10px; padding:6px; cursor:pointer; border-radius:3px; font-family:'Orbitron'; }
+    .v-tag.active { border-color:var(--red); color:var(--red); }
+    .mixer-rack { display:flex; gap:4px; overflow-x:auto; height:100%; background:#080808; border-radius:6px; border:1px solid #111; padding:5px; }
+    .mix-strip { background:linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%); min-width:62px; display:flex; flex-direction:column; align-items:center; border-radius:3px; padding:10px 0; border:1px solid #222; cursor:pointer; }
+    .mix-strip.selected { border-color:var(--red); background:#222; }
+    .fader-v { -webkit-appearance:slider-vertical; width:20px; height:160px; background:#000; border-radius:2px; margin:15px 0; outline:none; }
+    .fader-v::-webkit-slider-thumb { -webkit-appearance:none; width:24px; height:40px; background:linear-gradient(180deg, #444 0%, #eee 45%, #222 50%, #555 100%); border:1px solid #000; border-radius:2px; cursor:pointer; box-shadow:0 4px 6px rgba(0,0,0,0.6); }
+    .pan-knob { -webkit-appearance:none; width:35px; height:3px; background:#000; border-radius:2px; margin-bottom:8px; outline:none; }
+    .pan-knob::-webkit-slider-thumb { -webkit-appearance:none; width:10px; height:10px; background:var(--red); border-radius:50%; cursor:pointer; }
+    .cfg-card { background:rgba(0,0,0,0.3); padding:10px; border:1px solid #222; border-radius:4px; }
+    .cfg-card label { font-size:10px; color:#555; font-weight:bold; display:block; margin-bottom:5px; }
+    .bottom-controls { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:15px; }
+    .note-repeat-zone { display:flex; align-items:center; gap:15px; }
+    .btn-repeat { background:#222; color:#888; border:1px solid var(--border); padding:10px 20px; font-size:11px; font-weight:bold; cursor:pointer; border-radius:4px; }
+    .btn-repeat.active { background:#401010; color:#fff; border-color:var(--red); box-shadow:0 0 10px var(--red); }
+    .div-btns button { background:#000; border:1px solid #222; color:#444; padding:6px 12px; font-size:10px; cursor:pointer; }
+    .div-btns button.active { color:var(--red); border-color:var(--red); }
+    .credits { font-size:10px; color:#444; font-family:'Orbitron'; }
+    #ipad-file-trigger { display:none; }
+
+    @media (max-width: 1100px) {
+      body { overflow:auto; }
+      .top-bar-menu, .mpc-chassis { width:100%; }
+      .mpc-chassis { height:auto; min-height:100vh; flex-direction:column; }
+      .hw-sidebar { width:100%; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:15px; }
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <input type="file" id="ipad-file-trigger" accept="audio/*">
+
+  <nav class="top-bar-menu">
+    <div class="menu-group">
+      <button onclick="newProject()"><i class="fa fa-file"></i> NUEVO</button>
+      <button onclick="openProject()"><i class="fa fa-folder-open"></i> ABRIR</button>
+      <button onclick="saveProject()"><i class="fa fa-save"></i> GUARDAR</button>
+      <button onclick="renameProject()"><i class="fa fa-edit"></i> <span id="proj-display">PROYECTO_NUEVO</span></button>
+    </div>
+  </nav>
+
+  <div class="mpc-chassis">
+    <aside class="hw-sidebar">
+      <div class="brand-zone">ZEUS <span>LIVE II</span></div>
+      <div class="knob-section">
+        <div class="knob-mini" id="master-knob-ui">
+          <input type="range" id="master-vol-input" min="-60" max="6" value="0" step="0.1">
+        </div>
+        <span class="tiny-label">PADS MASTER VOL</span>
+      </div>
+      <div class="tempo-section">
+        <span class="tiny-label">BPM / TEMPO</span>
+        <input type="number" id="bpm-val" value="120" class="bpm-lcd" onchange="updateBPM(this.value)">
+        <button id="metro-btn" class="btn-tool" onclick="toggleMetro()">METRONOMO</button>
+      </div>
+      <div class="transport-mid">
+        <button id="rec" class="t-btn rec" onclick="toggleRec()"><i class="fa fa-circle"></i></button>
+        <button id="load-sample-btn" class="t-btn load" onclick="toggleLoadMode()"><i class="fa fa-upload"></i></button>
+        <button id="stop" class="t-btn stop" onclick="stopAll()"><i class="fa fa-stop"></i></button>
+        <button id="play" class="t-btn play" onclick="playAll()"><i class="fa fa-play"></i></button>
+      </div>
+    </aside>
+
+    <main class="mpc-engine">
+      <header class="lcd-header">
+        <div class="lcd-top-bar">
+          <div class="lcd-info-left" style="display:flex; gap:15px;">
+            <div class="lcd-item">MODE: <span id="mode-text" class="red-t">PADS</span></div>
+            <div class="lcd-item">VAR: <span id="active-var" class="red-t">A</span></div>
+            <div class="lcd-item">CH: <span id="active-ch-display" class="red-t">1</span></div>
+          </div>
+          <div class="lcd-system-info">
+            <span id="system-time" class="red-t">00:00</span>
+            <div class="bat-container"><div id="bat-level"></div></div>
+          </div>
+        </div>
+        <nav class="lcd-tabs">
+          <button onclick="tab('pads')" id="t-pads" class="tab-item active">PADS</button>
+          <button onclick="tab('seq')" id="t-seq" class="tab-item">SEQUENCE</button>
+          <button onclick="tab('mixer')" id="t-mixer" class="tab-item">MIXER</button>
+          <button onclick="tab('fx')" id="t-fx" class="tab-item">EQ / FX</button>
+          <button onclick="tab('config')" id="t-config" class="tab-item">MIDI / CFG</button>
+        </nav>
+      </header>
+
+      <section class="main-viewport">
+        <div id="v-pads" class="view active"><div class="pads-matrix" id="pads-cont"></div></div>
+        <div id="v-seq" class="view">
+          <div class="var-row">
+            <button onclick="setVar(0)" class="v-tag active">A</button>
+            <button onclick="setVar(1)" class="v-tag">B</button>
+            <button onclick="setVar(2)" class="v-tag">C</button>
+            <button onclick="setVar(3)" class="v-tag">D</button>
+          </div>
+          <div class="seq-container"><div id="seq-grid" class="seq-inner"></div></div>
+        </div>
+        <div id="v-mixer" class="view"><div class="mixer-rack" id="mixer-cont"></div></div>
+
+        <div id="v-fx" class="view">
+          <div class="cfg-card" style="margin-bottom:10px;">
+            <label>ECUALIZADOR CANAL <span id="eq-target-label" class="red-t">1</span></label>
+            <div style="display:flex; justify-content:space-around; padding:10px 0;">
+              <div class="mix-strip" style="min-width:45px;">
+                <span class="tiny-label">LOW</span>
+                <input type="range" id="eq-low-fader" class="fader-v" style="height:100px;" min="-24" max="12" value="0" oninput="updateChannelEQ('low', this.value)">
+              </div>
+              <div class="mix-strip" style="min-width:45px;">
+                <span class="tiny-label">MID</span>
+                <input type="range" id="eq-mid-fader" class="fader-v" style="height:100px;" min="-24" max="12" value="0" oninput="updateChannelEQ('mid', this.value)">
+              </div>
+              <div class="mix-strip" style="min-width:45px;">
+                <span class="tiny-label">HIGH</span>
+                <input type="range" id="eq-high-fader" class="fader-v" style="height:100px;" min="-24" max="12" value="0" oninput="updateChannelEQ('high', this.value)">
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="cfg-card">
+              <label>REVERB SEND</label>
+              <input type="range" id="reverb-send-fader" class="btn-tool" style="width:100%;" min="0" max="1" step="0.01" value="0" oninput="updateChannelFX('reverb', this.value)">
+            </div>
+            <div class="cfg-card">
+              <label>DELAY SEND</label>
+              <input type="range" id="delay-send-fader" class="btn-tool" style="width:100%;" min="0" max="1" step="0.01" value="0" oninput="updateChannelFX('delay', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div id="v-config" class="view">
+          <div class="config-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <div class="cfg-card">
+              <label>METRÓNOMO SETTINGS</label>
+              <span class="tiny-label">VOLUMEN CLICK</span>
+              <input type="range" min="-60" max="6" value="-12" step="0.1" class="btn-tool" oninput="updateMetroVol(this.value)">
+              <select id="metro-sound-sel" class="btn-tool" style="background:#000; color:#fff;" onchange="updateMetroSound(this.value)">
+                <option value="sine">MPC CLICK</option>
+                <option value="logic">LOGIC CLICK</option>
+                <option value="ableton">ABLETON CLICK</option>
+                <option value="square">WOOD TICK</option>
+                <option value="triangle">BEEP CLAVE</option>
+                <option value="sawtooth">ELECTRO PING</option>
+              </select>
+            </div>
+            <div class="cfg-card">
+              <label>MIDI CONTROL</label>
+              <button id="midi-learn-btn" class="btn-tool" onclick="toggleMidiLearn()">MAPEO DINÁMICO</button>
+              <button class="btn-tool" onclick="alert('Buscando dispositivos...')">MIDI BLUETOOTH</button>
+              <button class="btn-tool" style="border-color:var(--green); color:var(--green);">ENTRADA DIN/USB: ON</button>
+              <div id="midi-status" style="font-size:9px; margin-top:5px; color:var(--red);">OFFLINE</div>
+            </div>
+            <div class="cfg-card">
+              <label>SISTEMA</label>
+              <div style="font-size:9px; color:#555;">JOSE ANGULO EDITION<br>v3.8.0-SPD_COLOR_SYNC<br>AUDIO ROUTE: INDEPENDENT MASTER</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="bottom-controls">
+        <div class="note-repeat-zone">
+          <button id="roll-hold" class="btn-repeat" onclick="toggleRoll()">NOTE REPEAT</button>
+          <div class="div-btns">
+            <button onclick="setDiv('4n', this)">1/4</button>
+            <button onclick="setDiv('8n', this)">1/8</button>
+            <button onclick="setDiv('16n', this)" class="active">1/16</button>
+            <button onclick="setDiv('32n', this)">1/32</button>
+          </div>
+        </div>
+        <div class="credits">Creado por José Angulo - Los Galanes de la Cumbia</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    Tone.context.lookAhead = 0.05;
+    Tone.context.latencyHint = "fastest";
+
+    const padsMasterBus = new Tone.Volume(0).toDestination();
+    const metroVol = new Tone.Volume(-12).toDestination();
+    let metroType = "sine";
+    let metroSynth = new Tone.Oscillator("C4", "sine").connect(metroVol);
+
+    const globalReverb = new Tone.Reverb({ decay: 2.5, wet: 1 }).connect(padsMasterBus);
+    const globalDelay = new Tone.FeedbackDelay("8n", 0.4).connect(padsMasterBus);
+
+    const channelNodes = Array(16).fill().map(() => {
+      const eq = new Tone.EQ3(0, 0, 0);
+      const pan = new Tone.Panner(0);
+      const vol = new Tone.Volume(0);
+      const revSend = new Tone.Gain(0);
+      const dlySend = new Tone.Gain(0);
+      eq.chain(pan, vol, padsMasterBus);
+      vol.connect(revSend); revSend.connect(globalReverb);
+      vol.connect(dlySend); dlySend.connect(globalDelay);
+      return { eq, pan, vol, revSend, dlySend };
+    });
+
+    const players = new Tone.Players();
+
+    let selectedChannel = 0, isRecording = false, isPlaying = false, isRoll = false, isLoadMode = false, isMetro = false;
+    let curDiv = "16n", curVar = 0, currentStep = 0, heldPads = new Set();
+    let patternData = Array(4).fill().map(() => Array(16).fill().map(() => Array(16).fill(false)));
+    let midiMap = {};
+    let isMidiLearning = false, learningPadIdx = 0;
+    let targetPadForSample = -1;
+    const ipadTrigger = document.getElementById('ipad-file-trigger');
+
+    const padsCont = document.getElementById('pads-cont');
+    for(let i=0; i<16; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'pad'; btn.id = `p-${i}`;
+      btn.innerHTML = `<span class="tiny-label" style="position:absolute; top:5px; left:5px; color:#444">${i+1}</span>`;
+      btn.onmousedown = btn.ontouchstart = (e) => { e.preventDefault(); padDown(i); };
+      btn.onmouseup = btn.onmouseleave = btn.ontouchend = () => padUp(i);
+      padsCont.appendChild(btn);
+    }
+
+    const seqGrid = document.getElementById('seq-grid');
+    for(let i=0; i<16; i++) {
+      const row = document.createElement('div'); row.className = 'seq-row';
+      const label = document.createElement('div'); label.className = 'tiny-label'; label.innerText = i+1;
+      row.appendChild(label);
+      for(let s=0; s<16; s++) {
+        const step = document.createElement('button');
+        step.className = 'step'; step.id = `st-${i}-${s}`;
+        step.onclick = () => {
+          patternData[curVar][i][s] = !patternData[curVar][i][s];
+          step.classList.toggle('active', patternData[curVar][i][s]);
+          autoSaveSession();
+        };
+        row.appendChild(step);
+      }
+      seqGrid.appendChild(row);
+    }
+
+    const mixerCont = document.getElementById('mixer-cont');
+    for(let i=0; i<16; i++) {
+      const strip = document.createElement('div');
+      strip.className = 'mix-strip';
+      if(i === 0) strip.classList.add('selected');
+      strip.onclick = () => selectChannel(i);
+      strip.innerHTML = `
+        <span class="tiny-label">${i+1}</span>
+        <input type="range" class="pan-knob" min="-1" max="1" step="0.1" value="0" oninput="channelNodes[${i}].pan.pan.value = this.value">
+        <input type="range" class="fader-v" min="-60" max="6" value="0" oninput="channelNodes[${i}].vol.volume.value = this.value">
+      `;
+      mixerCont.appendChild(strip);
+    }
+
+    ipadTrigger.onchange = async (e) => {
+      const file = e.target.files[0];
+      const padIdx = targetPadForSample;
+      if(!file || padIdx === -1) return;
+      if (Tone.context.state !== 'running') await Tone.start();
+      const url = URL.createObjectURL(file);
+      try {
+        const buffer = new Tone.ToneAudioBuffer();
+        await buffer.load(url);
+        if (players.has(padIdx)) {
+          players.player(padIdx).dispose();
+          players.remove(padIdx);
+        }
+        players.add(padIdx, buffer);
+        players.player(padIdx).connect(channelNodes[padIdx].eq);
+        document.getElementById(`p-${padIdx}`).classList.add('has-sample');
+        autoSaveSession();
+      } catch(err) { console.error("Error de carga", err); }
+      URL.revokeObjectURL(url);
+      isLoadMode = false;
+      document.getElementById('load-sample-btn').classList.remove('active');
+      targetPadForSample = -1;
+      e.target.value = '';
+    };
+
+    async function initMidi() {
+      if (!navigator.requestMIDIAccess) return;
+      try {
+        const midi = await navigator.requestMIDIAccess({ sysex: false });
+        document.getElementById('midi-status').innerText = "MIDI READY";
+        document.getElementById('midi-status').style.color = "var(--green)";
+        midi.inputs.forEach(input => {
+          input.onmidimessage = (msg) => {
+            const [cmd, note, vel] = msg.data;
+            if (cmd === 144 && vel > 0) {
+              if(isMidiLearning) {
+                midiMap[note] = learningPadIdx;
+                isMidiLearning = false;
+                document.getElementById('midi-learn-btn').innerText = "MAPEO DINÁMICO";
+                autoSaveSession();
+              } else {
+                let mappedPad = midiMap[note] !== undefined ? midiMap[note] : (note - 36);
+                if(mappedPad >= 0 && mappedPad < 16) padDown(mappedPad);
+              }
+            } else if (cmd === 128 || (cmd === 144 && vel === 0)) {
+              let mappedPad = midiMap[note] !== undefined ? midiMap[note] : (note - 36);
+              if(mappedPad >= 0 && mappedPad < 16) padUp(mappedPad);
+            }
+          };
+        });
+      } catch(e) { console.log("Midi no disponible"); }
+    }
+
+    function toggleMidiLearn() {
+      isMidiLearning = true;
+      learningPadIdx = selectedChannel;
+      document.getElementById('midi-learn-btn').innerText = `TOCA TECLA PARA PAD ${learningPadIdx + 1}...`;
+    }
+
+    async function initBattery() {
+      const batLevel = document.getElementById('bat-level');
+      if ('getBattery' in navigator) {
+        const battery = await navigator.getBattery();
+        const update = () => { batLevel.style.width = (battery.level * 100) + '%'; };
+        battery.onlevelchange = update; update();
+      }
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('system-time').innerText = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    }, 1000);
+
+    function updateBPM(val) { Tone.Transport.bpm.value = val; autoSaveSession(); }
+
+    function updateMetroSound(type) {
+      metroType = type;
+      if(type !== 'logic' && type !== 'ableton') {
+        metroSynth.dispose();
+        metroSynth = new Tone.Oscillator("C4", type).connect(metroVol);
+      }
+    }
+
+    function updateMetroVol(val) { metroVol.volume.rampTo(val, 0.1); }
+
+    let metroLoop = new Tone.Loop((time) => {
+      if(isMetro) {
+        const isDownbeat = currentStep % 4 === 0;
+        if(metroType === 'logic') {
+          const freq = isDownbeat ? 1600 : 800;
+          new Tone.Oscillator(freq, "sine").connect(metroVol).start(time).stop(time + 0.03);
+        } else if(metroType === 'ableton') {
+          const freq = isDownbeat ? 2000 : 1000;
+          new Tone.Oscillator(freq, "triangle").connect(metroVol).start(time).stop(time + 0.02);
+        } else {
+          metroSynth.start(time).stop(time + 0.05);
+        }
+        Tone.Draw.schedule(() => {
+          const btn = document.getElementById('metro-btn');
+          btn.classList.add('metro-flash');
+          setTimeout(() => btn.classList.remove('metro-flash'), 50);
+        }, time);
+      }
+    }, "4n");
+
+    async function toggleMetro() {
+      if (Tone.context.state !== 'running') await Tone.start();
+      isMetro = !isMetro;
+      if(isMetro) {
+        Tone.Transport.start();
+        if (metroLoop.state !== 'started') metroLoop.start(0);
+      } else {
+        metroLoop.stop();
+        document.getElementById('metro-btn').classList.remove('metro-flash');
+      }
+      autoSaveSession();
+    }
+
+    async function playAll() {
+      if (Tone.context.state !== 'running') await Tone.start();
+      if (mainSequence.state !== 'started') mainSequence.start(0);
+      if (rollLoop.state !== 'started') rollLoop.start(0);
+      if (isMetro && metroLoop.state !== 'started') metroLoop.start(0);
+      Tone.Transport.start();
+      isPlaying = true;
+      document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('play').classList.add('active');
+    }
+
+    function stopAll() {
+      mainSequence.stop();
+      rollLoop.stop();
+      metroLoop.stop();
+      isPlaying = false; isRecording = false; isRoll = false; isMetro = false;
+      document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('stop').classList.add('active');
+      document.getElementById('roll-hold').classList.remove('active');
+      document.getElementById('metro-btn').classList.remove('metro-flash');
+      Tone.Transport.stop();
+      Tone.Transport.position = '0:0:0';
+      currentStep = 0;
+      document.querySelectorAll('.step.playhead').forEach(s => s.classList.remove('playhead'));
+      autoSaveSession();
+    }
+
+    function toggleRec() { isRecording = !isRecording; document.getElementById('rec').classList.toggle('active'); }
+    function toggleLoadMode() { isLoadMode = !isLoadMode; document.getElementById('load-sample-btn').classList.toggle('active'); }
+    function toggleRoll() {
+      isRoll = !isRoll;
+      document.getElementById('roll-hold').classList.toggle('active');
+      if(isRoll && rollLoop.state !== 'started') rollLoop.start(0);
+      if(isRoll && Tone.Transport.state !== 'running') Tone.Transport.start();
+      if(!isRoll) rollLoop.stop();
+    }
+
+    const mainSequence = new Tone.Sequence((time, step) => {
+      currentStep = step;
+      patternData[curVar].forEach((padSteps, i) => {
+        if(padSteps[step] && players.has(i)) players.player(i).start(time);
+      });
+      Tone.Draw.schedule(() => {
+        document.querySelectorAll('.step.playhead').forEach(s => s.classList.remove('playhead'));
+        for(let p=0; p<16; p++) {
+          const el = document.getElementById(`st-${p}-${step}`);
+          if(el) el.classList.add('playhead');
+        }
+      }, time);
+    }, [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], "16n");
+
+    const rollLoop = new Tone.Loop((time) => {
+      if(isRoll && heldPads.size > 0) {
+        heldPads.forEach(i => {
+          if(players.has(i)) {
+            players.player(i).start(time);
+            if(isRecording && isPlaying) {
+              Tone.Draw.schedule(() => {
+                patternData[curVar][i][currentStep] = true;
+                const st = document.getElementById(`st-${i}-${currentStep}`);
+                if(st) st.classList.add('active');
+              }, time);
+            }
+          }
+        });
+      }
+    }, curDiv).start(0);
+
+    function padDown(i) {
+      if (isLoadMode) {
+        targetPadForSample = i;
+        document.getElementById('ipad-file-trigger').click();
+        return;
+      }
+      document.getElementById(`p-${i}`).classList.add('active');
+      heldPads.add(i);
+      if(!isRoll && players.has(i)) {
+        players.player(i).start(Tone.now());
+        if(isRecording && isPlaying) {
+          patternData[curVar][i][currentStep] = true;
+          const stEl = document.getElementById(`st-${i}-${currentStep}`);
+          if(stEl) stEl.classList.add('active');
+        }
+      }
+    }
+    function padUp(i) {
+      document.getElementById(`p-${i}`).classList.remove('active');
+      heldPads.delete(i);
+    }
+
+    function selectChannel(i) {
+      selectedChannel = i;
+      document.querySelectorAll('.mix-strip').forEach((s, idx) => s.classList.toggle('selected', idx === i));
+      document.getElementById('active-ch-display').innerText = i + 1;
+      document.getElementById('eq-target-label').innerText = i + 1;
+      const ch = channelNodes[i];
+      document.getElementById('eq-low-fader').value = ch.eq.low.value;
+      document.getElementById('eq-mid-fader').value = ch.eq.mid.value;
+      document.getElementById('eq-high-fader').value = ch.eq.high.value;
+      document.getElementById('reverb-send-fader').value = ch.revSend.gain.value;
+      document.getElementById('delay-send-fader').value = ch.dlySend.gain.value;
+    }
+
+    function updateChannelEQ(band, val) { channelNodes[selectedChannel].eq[band].value = val; autoSaveSession(); }
+    function updateChannelFX(type, val) {
+      if(type === 'reverb') channelNodes[selectedChannel].revSend.gain.rampTo(val, 0.1);
+      if(type === 'delay') channelNodes[selectedChannel].dlySend.gain.rampTo(val, 0.1);
+      autoSaveSession();
+    }
+
+    document.getElementById('master-vol-input').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      padsMasterBus.volume.rampTo(val, 0.1);
+      const rot = ((val + 60) / 66) * 270 - 135;
+      document.getElementById('master-knob-ui').style.transform = `rotate(${rot}deg)`;
+      autoSaveSession();
+    });
+
+    function tab(m) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      document.getElementById(`v-${m}`).classList.add('active');
+      document.getElementById(`t-${m}`).classList.add('active');
+    }
+
+    function setDiv(div, btn) {
+      curDiv = div;
+      rollLoop.interval = div;
+      document.querySelectorAll('.div-btns button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function setVar(v) {
+      curVar = v;
+      document.getElementById('active-var').innerText = ["A","B","C","D"][v];
+      document.querySelectorAll('.v-tag').forEach((b,idx) => b.classList.toggle('active', idx===v));
+      for(let i=0; i<16; i++) for(let s=0; s<16; s++) {
+        const el = document.getElementById(`st-${i}-${s}`);
+        if(el) el.classList.toggle('active', patternData[v][i][s]);
+      }
+    }
+
+    function autoSaveSession() {
+      localStorage.setItem('ZEUS_LAST_SESSION', JSON.stringify(serializeState()));
+    }
+
+    window.addEventListener('load', async () => {
+      initBattery();
+      await initMidi();
+      const rawData = localStorage.getItem('ZEUS_LAST_SESSION');
+      if (rawData) {
+        try { applyState(JSON.parse(rawData)); } catch(e) { console.error(e); }
+      } else setVar(0);
+      autoSaveSession();
+    });
+
+    function renameProject() {
+      const n = prompt("Nombre del proyecto:", document.getElementById('proj-display').innerText);
+      if(n) {
+        document.getElementById('proj-display').innerText = n.toUpperCase();
+        autoSaveSession();
+      }
+    }
+
+    function newProject() {
+      if(confirm("¿Borrar todo el progreso y samples cargados?")) {
+        patternData = Array(4).fill().map(() => Array(16).fill().map(() => Array(16).fill(false)));
+        for(let i=0; i<16; i++) { if(players.has(i)) players.player(i).dispose(); }
+        document.querySelectorAll('.pad').forEach(p => { p.classList.remove('has-sample'); p.classList.remove('active'); });
+        document.querySelectorAll('.step').forEach(s => { s.classList.remove('active'); s.classList.remove('playhead'); });
+        document.getElementById('proj-display').innerText = 'PROYECTO_NUEVO';
+        localStorage.removeItem('ZEUS_LAST_SESSION');
+        autoSaveSession();
+      }
+    }
+
+    function saveProject() {
+      autoSaveSession();
+      const data = serializeState();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = ((data.name || 'PROYECTO_NUEVO') + '.json');
+      a.click();
+    }
+
+    function openProject() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.onchange = e => {
+        const reader = new FileReader();
+        reader.onload = res => {
+          try {
+            applyState(JSON.parse(res.target.result));
+            autoSaveSession();
+          } catch(err) { alert('Archivo inválido'); }
+        };
+        reader.readAsText(e.target.files[0]);
+      };
+      input.click();
+    }
+
+    function serializeState() {
+      return {
+        name: document.getElementById('proj-display').innerText,
+        patternData,
+        bpm: document.getElementById('bpm-val').value,
+        midiMap,
+        masterVol: document.getElementById('master-vol-input').value,
+        selectedChannel,
+        curVar,
+        curDiv,
+        isMetro,
+        metroType,
+        notes: { roll: isRoll },
+        channels: channelNodes.map((ch, idx) => ({
+          vol: ch.vol.volume.value,
+          pan: ch.pan.pan.value,
+          eq: { low: ch.eq.low.value, mid: ch.eq.mid.value, high: ch.eq.high.value },
+          rev: ch.revSend.gain.value,
+          dly: ch.dlySend.gain.value,
+          hasSample: document.getElementById(`p-${idx}`).classList.contains('has-sample')
+        })),
+        samplesStatus: Array.from(document.querySelectorAll('.pad')).map(p => p.classList.contains('has-sample'))
+      };
+    }
+
+    function applyState(json) {
+      if(!json) return;
+      patternData = json.patternData || patternData;
+      midiMap = json.midiMap || {};
+      document.getElementById('bpm-val').value = json.bpm || 120;
+      updateBPM(document.getElementById('bpm-val').value);
+      document.getElementById('proj-display').innerText = (json.name || 'PROYECTO_NUEVO').toUpperCase();
+      document.getElementById('master-vol-input').value = json.masterVol ?? 0;
+      padsMasterBus.volume.value = parseFloat(json.masterVol ?? 0);
+      if(json.channels) json.channels.forEach((ch, idx) => {
+        if(!channelNodes[idx]) return;
+        channelNodes[idx].vol.volume.value = ch.vol ?? 0;
+        channelNodes[idx].pan.pan.value = ch.pan ?? 0;
+        channelNodes[idx].eq.low.value = ch.eq?.low ?? 0;
+        channelNodes[idx].eq.mid.value = ch.eq?.mid ?? 0;
+        channelNodes[idx].eq.high.value = ch.eq?.high ?? 0;
+        channelNodes[idx].revSend.gain.value = ch.rev ?? 0;
+        channelNodes[idx].dlySend.gain.value = ch.dly ?? 0;
+        if(ch.hasSample) document.getElementById(`p-${idx}`).classList.add('has-sample');
+      });
+      if(json.samplesStatus) json.samplesStatus.forEach((hasSample, idx) => { if(hasSample) document.getElementById(`p-${idx}`).classList.add('has-sample'); });
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      if(typeof json.selectedChannel === 'number') selectChannel(json.selectedChannel);
+      if(typeof json.curVar === 'number') setVar(json.curVar); else setVar(0);
+      if(typeof json.curDiv === 'string') {
+        const buttons=[...document.querySelectorAll('.div-btns button')];
+        const map={'4n':'1/4','8n':'1/8','16n':'1/16','32n':'1/32'};
+        const btn=buttons.find(b => b.textContent.trim()===map[json.curDiv]);
+        setDiv(json.curDiv, btn || buttons.find(b=>b.classList.contains('active')) || buttons[2]);
+      }
+      isMetro = !!json.isMetro;
+      document.getElementById('metro-btn').classList.toggle('active', isMetro);
+      metroType = json.metroType || metroType;
+      for(let i=0;i<16;i++){
+        const pad=document.getElementById(`p-${i}`);
+        pad.classList.toggle('has-sample', !!(json.samplesStatus && json.samplesStatus[i]));
+        const strip=document.querySelectorAll('.mix-strip')[i];
+        if(strip){
+          strip.querySelector('.pan-knob').value = channelNodes[i].pan.pan.value;
+          strip.querySelector('.fader-v').value = channelNodes[i].vol.volume.value;
+        }
+      }
+      setVar(curVar);
+    }
+
+    document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
+  </script>
+</body>
+</html>
